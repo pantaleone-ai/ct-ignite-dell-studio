@@ -34,6 +34,13 @@
 
         /* Drag over state */
         .drag-active { border-color: #3b82f6 !important; background-color: rgba(59, 130, 246, 0.1); }
+        
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-200 h-screen w-screen overflow-hidden relative flex flex-col">
@@ -48,7 +55,7 @@
         </div>
         
         <!-- Status Indicator -->
-        <div id="status-badge" class="hidden pointer-events-auto bg-slate-900/80 backdrop-blur-md border border-slate-700 px-3 py-1 rounded-full text-xs font-medium text-slate-400 flex items-center gap-2 transition-all">
+        <div id="status-badge" class="hidden pointer-events-auto glass-panel px-3 py-1 rounded-full text-xs font-medium text-slate-400 flex items-center gap-2 transition-all">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span id="filename-display">model.glb</span>
         </div>
@@ -77,13 +84,6 @@
         </div>
 
         <!-- The 3D Viewer -->
-        <!-- 
-            Attributes:
-            camera-controls: Enables mouse/touch interaction (orbit, zoom, pan).
-            auto-rotate: Slowly spins the model when idle.
-            shadow-intensity: Adds realistic shadows.
-            ar: Enables Augmented Reality on supported mobile devices.
-        -->
         <model-viewer 
             id="viewer"
             src="" 
@@ -102,17 +102,41 @@
             class="hidden w-full h-full focus:outline-none cursor-move"
         ></model-viewer>
 
-        <!-- Floating Controls (Visible when model loaded) -->
-        <div id="controls-panel" class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 hidden">
-            <div class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md border border-slate-700 p-2 rounded-xl shadow-2xl">
+        <!-- Quick Views Sidebar (Right) -->
+        <div id="quick-views" class="absolute right-6 top-1/2 transform -translate-y-1/2 flex flex-col gap-3 z-20 hidden">
+            <div class="glass-panel p-2 rounded-xl shadow-2xl flex flex-col gap-1">
+                <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold text-center py-1">Views</span>
                 
-                <button onclick="resetView()" class="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors tooltip" title="Reset View">
+                <button onclick="setCameraView('display')" class="text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 py-2 px-3 rounded-lg transition-all text-left flex items-center gap-2 group">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    Display
+                </button>
+                <button onclick="setCameraView('front')" class="text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 py-2 px-3 rounded-lg transition-all text-left flex items-center gap-2 group">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    Front
+                </button>
+                <button onclick="setCameraView('angled')" class="text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 py-2 px-3 rounded-lg transition-all text-left flex items-center gap-2 group">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    Angled
+                </button>
+                <button onclick="setCameraView('rear')" class="text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/50 py-2 px-3 rounded-lg transition-all text-left flex items-center gap-2 group">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    Rear
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Controls (Bottom) -->
+        <div id="controls-panel" class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 hidden">
+            <div class="flex items-center gap-2 glass-panel p-2 rounded-xl shadow-2xl">
+                
+                <button onclick="resetView()" class="p-2 hover:bg-slate-700/50 rounded-lg text-slate-400 hover:text-white transition-colors tooltip" title="Reset View">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                 </button>
                 
-                <div class="w-px h-6 bg-slate-700 mx-1"></div>
+                <div class="w-px h-6 bg-slate-700/50 mx-1"></div>
 
                 <button onclick="toggleRotate()" id="btn-rotate" class="p-2 bg-blue-500/20 text-blue-400 rounded-lg hover:bg-blue-500/30 transition-colors" title="Toggle Auto-Rotate">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -120,7 +144,7 @@
                     </svg>
                 </button>
 
-                <label for="file-input-float" class="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer" title="Load New Model">
+                <label for="file-input-float" class="p-2 hover:bg-slate-700/50 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer" title="Load New Model">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
@@ -143,6 +167,7 @@
         const fileInput = document.querySelector('#file-input');
         const fileInputFloat = document.querySelector('#file-input-float');
         const controlsPanel = document.querySelector('#controls-panel');
+        const quickViews = document.querySelector('#quick-views');
         const statusBadge = document.querySelector('#status-badge');
         const filenameDisplay = document.querySelector('#filename-display');
         const errorToast = document.querySelector('#error-toast');
@@ -163,26 +188,22 @@
             }
 
             try {
-                // Create a Blob URL for the local file
                 const objectUrl = URL.createObjectURL(file);
                 
-                // Set the viewer source
                 viewer.src = objectUrl;
                 viewer.classList.remove('hidden');
                 viewer.classList.add('fade-in');
 
                 // UI Updates
-                dropZone.classList.add('hidden'); // Hide the big drop zone
-                controlsPanel.classList.remove('hidden'); // Show floating controls
+                dropZone.classList.add('hidden');
+                controlsPanel.classList.remove('hidden');
+                quickViews.classList.remove('hidden'); // Show Quick Views
                 statusBadge.classList.remove('hidden');
                 filenameDisplay.textContent = file.name;
 
-                // Revoke old URL to free memory (if we were tracking history, we'd do this carefully)
-                // For a single viewer, model-viewer handles switching efficiently, 
-                // but explicit revocation is good practice when strictly replacing.
                 viewer.onload = () => {
-                   // URL.revokeObjectURL(objectUrl); // Optional: Revoke after load if you don't need to reload it
                    console.log('Model loaded successfully');
+                   setCameraView('angled'); // Set a nice default view on load
                 };
 
             } catch (err) {
@@ -191,13 +212,42 @@
             }
         };
 
+        // --- Camera View Logic ---
+
+        window.setCameraView = (viewName) => {
+            // Note: Theta (horizontal), Phi (vertical), Radius (zoom)
+            // 0deg theta = front (usually), 0deg phi = top
+            let orbit = '';
+            
+            switch(viewName) {
+                case 'display': 
+                    // Zoomed in, straight on
+                    orbit = '0deg 90deg 80%'; 
+                    break;
+                case 'front': 
+                    // Standard front view
+                    orbit = '0deg 85deg 120%'; 
+                    break;
+                case 'angled': 
+                    // Isometric-style corner view
+                    orbit = '45deg 70deg 130%'; 
+                    break;
+                case 'rear': 
+                    // Back of the unit
+                    orbit = '180deg 80deg 120%'; 
+                    break;
+                default:
+                    orbit = '45deg 55deg 2.5m';
+            }
+            
+            viewer.cameraOrbit = orbit;
+        };
+
         // --- Event Listeners ---
 
-        // File Inputs
         fileInput.addEventListener('change', (e) => loadModel(e.target.files[0]));
         fileInputFloat.addEventListener('change', (e) => loadModel(e.target.files[0]));
 
-        // Drag and Drop
         dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
             dropZone.classList.add('drag-active');
@@ -219,9 +269,6 @@
         // --- Controls Logic ---
 
         window.resetView = () => {
-            // Recenter the camera
-            const orbit = viewer.getCameraOrbit();
-            const theta = orbit.theta; // Keep rotation if desired, or reset to 0
             viewer.cameraOrbit = '45deg 55deg 2.5m';
             viewer.jumpCameraToGoal();
         };
@@ -247,7 +294,6 @@
             }, 3000);
         };
 
-        // Handle errors from model-viewer itself
         viewer.addEventListener('error', (e) => {
             showError('Error rendering model. File may be corrupted.');
             console.error(e);
